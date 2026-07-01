@@ -1,0 +1,76 @@
+{
+  "name": "Meeting Booked Pipeline",
+  "description": "Triggered when a new Calendly meeting is booked. Syncs the lead to HubSpot, sends a confirmation email to the lead, a WhatsApp alert to the salesperson, and an internal summary email.",
+  "steps": [
+    {
+      "order": 1,
+      "type": "trigger",
+      "app": "Webhooks by Zapier",
+      "event": "Catch Hook",
+      "config": {
+        "webhook_url": "provided by Zapier on setup",
+        "note": "Calendly webhook must be registered via API using the invitee.created event"
+      }
+    },
+    {
+      "order": 2,
+      "type": "action",
+      "app": "Formatter by Zapier",
+      "event": "Date / Time — Format",
+      "config": {
+        "input": "event start time from webhook",
+        "to_format": "MMMM D, YYYY [at] h:mm A",
+        "to_timezone": "your local timezone"
+      }
+    },
+    {
+      "order": 3,
+      "type": "action",
+      "app": "HubSpot",
+      "event": "Create or Update Contact",
+      "config": {
+        "email": "invitee.email",
+        "firstname": "invitee.name",
+        "company": "questions.company_name",
+        "company_size": "questions.company_size",
+        "budget_range": "questions.budget_range"
+      }
+    },
+    {
+      "order": 4,
+      "type": "action",
+      "app": "Gmail",
+      "event": "Send Email",
+      "description": "Confirmation email to the lead",
+      "config": {
+        "to": "invitee.email",
+        "subject": "Your meeting is confirmed",
+        "body": "Hi [invitee name],\n\nThank you for booking a meeting. Here are your details:\n\nDate & Time: [formatted date]\nDuration: 15 minutes\n\nI look forward to speaking with you soon.\n\nBest,\nMarc"
+      }
+    },
+    {
+      "order": 5,
+      "type": "action",
+      "app": "Twilio",
+      "event": "Send WhatsApp Message",
+      "description": "WhatsApp alert to the salesperson",
+      "config": {
+        "from": "whatsapp:+14155238886",
+        "to": "salesperson WhatsApp number",
+        "body": "New meeting booked!\nName: [invitee name]\nCompany: [company name]\nBudget: [budget range]\nDate: [formatted date]"
+      }
+    },
+    {
+      "order": 6,
+      "type": "action",
+      "app": "Gmail",
+      "event": "Send Email",
+      "description": "Internal summary email to the salesperson",
+      "config": {
+        "to": "salesperson email",
+        "subject": "New meeting booked — [invitee name]",
+        "body": "New meeting booked.\n\nName: [invitee name]\nEmail: [invitee email]\nCompany: [company name]\nCompany size: [company size]\nBudget: [budget range]\nDate: [formatted date]\nMessage: [message]"
+      }
+    }
+  ]
+}
